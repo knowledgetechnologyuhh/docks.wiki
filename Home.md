@@ -1,20 +1,403 @@
-# Getting started
-Please clone the code to your computer.
-The project can be imported to eclipse and compiled there.
 
-If you don't want to work in the project directly but link it to your project, you have to copy the folders "tools" and "config" to your project.
 
-A live mode and a batch mode example is contained in src/Example.java
-You can start the example from within Eclipse.
 
-The Example class contains examples for creating your custom configuration using the ConfigCreator class.
-You only have to provide a list of sentences for you project. This list is used by our post-processors directly, or employed to create N-Gram models for the Sphinx-based post-processor.
+import java.io.IOException;
 
-Also there are examples for using
-- Google's speech recognition
-- Our post-processors like the Sphinx-based N-Gram or Grammar post-processor or our Wordlist and Sentencelist approaches.
+import info.knowledgeTechnology.docks.Data.Result;
+import info.knowledgeTechnology.docks.Frontend.LocalMicrophone;
+import info.knowledgeTechnology.docks.Frontend.MicrophoneCalibrator;
+import info.knowledgeTechnology.docks.Frontend.VQVoiceActivityDetector;
+import info.knowledgeTechnology.docks.Frontend.VoiceActivityDetector;
+import info.knowledgeTechnology.docks.PostProcessor.SentencelistPostProcessor;
+import info.knowledgeTechnology.docks.PostProcessor.SphinxBasedPostProcessor;
+import info.knowledgeTechnology.docks.PostProcessor.WordlistPostProcessor;
+import info.knowledgeTechnology.docks.Recognizer.RawGoogleRecognizer;
+import info.knowledgeTechnology.docks.Utils.ConfigCreator;
+import info.knowledgeTechnology.docks.Utils.FileLoader;
+import info.knowledgeTechnology.docks.Utils.Player;
+import info.knowledgeTechnology.docks.Utils.Printer;
 
-One example demonstrates how to use DOCKS in live-mode, utilizing a microphone connected to your computer. Another example is processing audio containing in audio files.
+public class NewConfigExample {
+	
+	//microphone calibration
+	public static void tutorial_1()
+	{
+		//initializes a voice activity detector connected to the local microphone
+		VoiceActivityDetector vac = new VoiceActivityDetector( new LocalMicrophone(), "LocalMicrophone");
+		
+		//runs a calibration test
+		//records an audio file of the data coming from the voice activity detector
+		//you can find it at tmp/audio_calibration/test.wav
+		//feel free to analyse it with e.g. Audacity
+		MicrophoneCalibrator.calibrate(vac);
+	}
+	
+	//trying out Google's speech recognition
+	public static void tutorial_2()
+	{
 
-If you are facing any problem, feel free to contact me:
-7twiefel at informatik.uni-hamburg.de
+		//initialize Google speech recognizer
+		String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
+		RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
+		
+		// load voice activity detection
+		VoiceActivityDetector vac = new VoiceActivityDetector(
+				new LocalMicrophone(), "LocalMicrophone");
+		
+		Result r;
+		String rawGoogleResult;
+		
+		
+		while (true) {
+			System.out.println("Recording...");
+			
+			//starts a recording at the voice activity detector and sends the audio data to Google
+			//r contains the result coming from Google
+			r = rawGoogle.recognize(vac);
+			if(r!=null)
+				rawGoogleResult = r.getBestResult();
+			else
+				rawGoogleResult = "";
+			System.out.println("Raw Google: " + rawGoogleResult);
+		}
+	}
+	
+	//creating your own configuration
+	public static void tutorial_3()
+	{
+		String configname = "pizzeria";
+		
+		//this creates a new configuration in config/pizzeria/
+		ConfigCreator.createConfigFolders(configname);
+	}
+	
+	//creating a sentence list
+	public static void tutorial_4()
+	{
+		String configname = "pizzeria";
+		
+		//this creates a default sentence list
+		//you can find it at config/pizzeria/docks_sentence_list.txt
+		//feel free to add other sentences you want to recognize
+		ConfigCreator.createDefaultSentenceList(configname);		
+	}
+	
+	//testing your sentence list
+	public static void tutorial_5()
+	{
+		String configname = "pizzeria";
+		
+		// load voice activity detection
+		VoiceActivityDetector vac = new VoiceActivityDetector(
+				new LocalMicrophone(), "LocalMicrophone");
+		
+		//initialize Google speech recognizer
+		String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
+		RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
+		
+		//create a sentence list postprocessor
+		SentencelistPostProcessor spc = new SentencelistPostProcessor(configname ,"docks_sentence_list.txt", 1);
+		
+		
+		Result r;
+		String rawGoogleResult;
+		float rawGoogleConfidence;
+		String sentenceListResult;
+		float sentenceListConfidence;
+		
+		while (true) {
+			System.out.println("Recording...");
+			
+			rawGoogleResult = "";
+			rawGoogleConfidence = 0.0f;
+			sentenceListResult = "";
+			sentenceListConfidence = 0.0f;
+			
+			//starts a recording at the voice activity detector and sends the audio data to Google
+			//r contains the result coming from Google
+			r = rawGoogle.recognize(vac);
+			if(r!=null)
+			{
+				rawGoogleResult = r.getBestResult();
+				rawGoogleConfidence = r.getConfidence();
+				
+				//now postprocess the result from google
+				r = spc.recognizeFromResult(r);
+				
+				if(r!=null)
+				{
+					sentenceListResult = r.getBestResult();
+					sentenceListConfidence = r.getConfidence();
+				}
+					
+			}
+			
+			System.out.println("Raw Google: " + rawGoogleResult);
+			System.out.println("Confidence: " + rawGoogleConfidence);
+			System.out.println("Sentence List: " + sentenceListResult);
+			System.out.println("Confidence: " + sentenceListConfidence);
+		}
+		
+		
+	}
+	
+	//creating a word list
+	public static void tutorial_6()
+	{
+		String configname = "pizzeria";
+		
+		//this creates a default word list
+		//you can find it at config/pizzeria/docks_word_list.txt
+		//feel free to add other words you want to recognize
+		ConfigCreator.createDefaultWordList(configname);		
+	}
+	
+	//creating a word list
+	public static void tutorial_7()
+	{
+		String configname = "pizzeria";
+		
+		//it is also possible to generate a word list from a given set of
+		//example sentences. We can use our sentence list as example
+		//sentences to generate a word list:
+		ConfigCreator.createWordListFromExampleSentences("config/pizzeria/docks_sentence_list.txt", 
+				"config/pizzeria/docks_word_list.txt");
+		//feel free to add other words you want to recognize
+	}
+	
+	//testing your word list
+	public static void tutorial_8()
+	{
+		String configname = "pizzeria";
+		
+		// load voice activity detection
+		VoiceActivityDetector vac = new VoiceActivityDetector(
+				new LocalMicrophone(), "LocalMicrophone");
+		
+		//initialize Google speech recognizer
+		String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
+		RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
+		
+		//create a word list postprocessor
+		WordlistPostProcessor wlp = new WordlistPostProcessor(configname, "docks_word_list.txt",1);
+		
+		
+		Result r;
+		String rawGoogleResult;
+		float rawGoogleConfidence;
+		String wordListResult;
+		float wordListConfidence;
+		
+		while (true) {
+			System.out.println("Recording...");
+			
+			rawGoogleResult = "";
+			rawGoogleConfidence = 0.0f;
+			wordListResult = "";
+			wordListConfidence = 0.0f;
+			
+			//starts a recording at the voice activity detector and sends the audio data to Google
+			//r contains the result coming from Google
+			r = rawGoogle.recognize(vac);
+			if(r!=null)
+			{
+				rawGoogleResult = r.getBestResult();
+				rawGoogleConfidence = r.getConfidence();
+				
+				//now postprocess the result from google
+				r = wlp.recognizeFromResult(r);
+				
+				if(r!=null)
+				{
+					wordListResult = r.getBestResult();
+					wordListConfidence = r.getConfidence();
+				}
+					
+			}
+			
+			System.out.println("Raw Google: " + rawGoogleResult);
+			System.out.println("Confidence: " + rawGoogleConfidence);
+			System.out.println("Word List: " + wordListResult);
+			System.out.println("Confidence: " + wordListConfidence);
+		}
+		
+		
+	}
+	
+	//creating an n-gram model
+	public static void tutorial_9()
+	{
+		String configname = "pizzeria";
+		
+
+		//first, a new configuration xml is created:
+		ConfigCreator.createXmlConfig(configname, "docks_ngram");
+		//you can find it at config/pizzeria/docks_ngram.xml
+
+		//to create an n-gram model, you always need example sentences
+		//we can you our sentence list to generate an n-gram model
+		ConfigCreator.createDefaultNgramTrainingSentences(configname);
+		//this creates a list of training sentences. feel free to change
+		//the sentences. you find them in config/pizzeria/docks_ngram_training_sentences.txt
+		
+		//now, a new ngram model can be created from the training sentences:
+		ConfigCreator.createNgramModelFromExampleSentences("config/pizzeria/docks_ngram_training_sentences.txt", 
+			configname, "docks_ngram");
+		
+		//the generated file are located in config/pizzeria/model/
+		//it contains:
+		//docks_ngram.dic: the dictionary containing the words and their phoneme representation
+		//docks_ngram.sent: the preprocessed training data 
+		//docks_ngram.vocab: the vocabulary
+		//docks_ngram.lm: the language model
+		
+	}
+
+	//testing your ngram model
+	public static void tutorial_10()
+	{
+		String configname = "pizzeria";
+		
+		// load voice activity detection
+		VoiceActivityDetector vac = new VoiceActivityDetector(
+				new LocalMicrophone(), "LocalMicrophone");
+		
+		//initialize Google speech recognizer
+		String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
+		RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
+		
+		//create an ngram model postprocessor
+		final SphinxBasedPostProcessor ngramPostProcessor = new SphinxBasedPostProcessor(configname,"docks_ngram");
+		
+		
+		Result r;
+		String rawGoogleResult;
+		float rawGoogleConfidence;
+		String ngramResult;
+		float ngramConfidence;
+		
+		while (true) {
+			System.out.println("Recording...");
+			
+			rawGoogleResult = "";
+			rawGoogleConfidence = 0.0f;
+			ngramResult = "";
+			ngramConfidence = 0.0f;
+			
+			//starts a recording at the voice activity detector and sends the audio data to Google
+			//r contains the result coming from Google
+			r = rawGoogle.recognize(vac);
+			if(r!=null)
+			{
+				rawGoogleResult = r.getBestResult();
+				rawGoogleConfidence = r.getConfidence();
+				
+				//now postprocess the result from google
+				r = ngramPostProcessor.recognizeFromResult(r);
+				
+				if(r!=null)
+				{
+					ngramResult = r.getBestResult();
+					ngramConfidence = r.getConfidence();
+				}
+					
+			}
+			
+			System.out.println("Raw Google: " + rawGoogleResult);
+			System.out.println("Confidence: " + rawGoogleConfidence);
+			System.out.println("Ngram: " + ngramResult);
+			System.out.println("Confidence: " + ngramConfidence);
+		}
+		
+		
+	}
+	
+	//creating a grammar
+	public static void tutorial_11()
+	{
+		String configname = "pizzeria";
+		
+
+		//first, a new configuration xml is created:
+		ConfigCreator.createXmlConfig(configname, "docks_grammar");
+		//you can find it at config/pizzeria/docks_grammar.xml
+
+		//now, a default grammar can be created
+		//you can find it in config/pizzeria/model/docks_grammar.gram
+		ConfigCreator.createDefaulGrammar(configname);
+		//feel free to edit the grammar
+		//read about jsgf grammars:
+		//http://cmusphinx.sourceforge.net/doc/sphinx4/edu/cmu/sphinx/jsgf/JSGFGrammar.html
+		
+		//if you want to use the grammar to recognize speech, some files have to be created
+		//after you have changed the grammar
+		ConfigCreator.updateGrammar(configname,"docks_grammar");
+		//the generated files are located in config/pizzeria/model/
+		//it contains:
+		//docks_grammar.dic: the dictionary containing the words and their phoneme representation
+		//docks_grammar.vocab: the vocabulary
+
+		
+	}
+	
+	//testing your grammar list
+	public static void tutorial_12()
+	{
+		String configname = "pizzeria";
+		
+		// load voice activity detection
+		VoiceActivityDetector vac = new VoiceActivityDetector(
+				new LocalMicrophone(), "LocalMicrophone");
+		
+		//initialize Google speech recognizer
+		String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
+		RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
+		
+		//create an ngram model postprocessor
+		final SphinxBasedPostProcessor grammarPostProcessor = new SphinxBasedPostProcessor(configname,"docks_grammar");
+		
+		
+		Result r;
+		String rawGoogleResult;
+		float rawGoogleConfidence;
+		String grammarResult;
+		float grammarConfidence;
+		
+		while (true) {
+			System.out.println("Recording...");
+			
+			rawGoogleResult = "";
+			rawGoogleConfidence = 0.0f;
+			grammarResult = "";
+			grammarConfidence = 0.0f;
+			
+			//starts a recording at the voice activity detector and sends the audio data to Google
+			//r contains the result coming from Google
+			r = rawGoogle.recognize(vac);
+			if(r!=null)
+			{
+				rawGoogleResult = r.getBestResult();
+				rawGoogleConfidence = r.getConfidence();
+				
+				//now postprocess the result from google
+				r = grammarPostProcessor.recognizeFromResult(r);
+				
+				if(r!=null)
+				{
+					grammarResult = r.getBestResult();
+					grammarConfidence = r.getConfidence();
+				}
+					
+			}
+			
+			System.out.println("Raw Google: " + rawGoogleResult);
+			System.out.println("Confidence: " + rawGoogleConfidence);
+			System.out.println("Ngram: " + grammarResult);
+			System.out.println("Confidence: " + grammarConfidence);
+		}
+		
+		
+	}
+	
+
+}
