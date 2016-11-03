@@ -1,23 +1,4 @@
 
-
-
-import java.io.IOException;
-
-import info.knowledgeTechnology.docks.Data.Result;
-import info.knowledgeTechnology.docks.Frontend.LocalMicrophone;
-import info.knowledgeTechnology.docks.Frontend.MicrophoneCalibrator;
-import info.knowledgeTechnology.docks.Frontend.VQVoiceActivityDetector;
-import info.knowledgeTechnology.docks.Frontend.VoiceActivityDetector;
-import info.knowledgeTechnology.docks.PostProcessor.SentencelistPostProcessor;
-import info.knowledgeTechnology.docks.PostProcessor.SphinxBasedPostProcessor;
-import info.knowledgeTechnology.docks.PostProcessor.WordlistPostProcessor;
-import info.knowledgeTechnology.docks.Recognizer.RawGoogleRecognizer;
-import info.knowledgeTechnology.docks.Utils.ConfigCreator;
-import info.knowledgeTechnology.docks.Utils.FileLoader;
-import info.knowledgeTechnology.docks.Utils.Player;
-import info.knowledgeTechnology.docks.Utils.Printer;
-
-public class NewConfigExample {
 	
 	//microphone calibration
 	public static void tutorial_1()
