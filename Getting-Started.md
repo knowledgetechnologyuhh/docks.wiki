@@ -193,6 +193,8 @@ not very flexible as only the results contained in the list are possible.
 # Tutorial 5: Try out your Sentence List
 In this tutorial, you will test the sentence list you just created.
 Speak some of the sentences from the list into the microphone and check if they are recognized correctly.
+Make sure you stop the program afterwards using the red box next to the console.
+
 	import info.knowledgeTechnology.docks.Data.Result;
 	import info.knowledgeTechnology.docks.Frontend.LocalMicrophone;
 	import info.knowledgeTechnology.docks.Frontend.VoiceActivityDetector;
@@ -265,264 +267,376 @@ Speak some of the sentences from the list into the microphone and check if they 
 		}
 	
 	}
+
+# Tutorial 6: Create your Word List
+In this tutorial you will create a word list. The word list is used to match each word coming
+from Google's speech recognition against it. This way, the vocabulary of the output will be restricted
+to the word list. The word list file is located at config/pizzeria/docks_word_list.txt
+
+	import info.knowledgeTechnology.docks.Utils.ConfigCreator;
 	
-	//creating a word list
-	public static void tutorial_6()
-	{
-		String configname = "pizzeria";
-		
-		//this creates a default word list
-		//you can find it at config/pizzeria/docks_word_list.txt
-		//feel free to add other words you want to recognize
-		ConfigCreator.createDefaultWordList(configname);		
+	public class Example {
+		//creating a word list
+		public static void tutorial_6()
+		{
+			String configname = "pizzeria";
+			
+			//this creates a default word list
+			//you can find it at config/pizzeria/docks_word_list.txt
+			//feel free to add other words you want to recognize
+			ConfigCreator.createDefaultWordList(configname);		
+		}
+			
+		public static void main(String[] args) {
+			// TODO Auto-generated method stub
+			tutorial_6();
+		}
+	
 	}
 	
-	//creating a word list
-	public static void tutorial_7()
-	{
-		String configname = "pizzeria";
-		
-		//it is also possible to generate a word list from a given set of
-		//example sentences. We can use our sentence list as example
-		//sentences to generate a word list:
-		ConfigCreator.createWordListFromExampleSentences("config/pizzeria/docks_sentence_list.txt", 
-				"config/pizzeria/docks_word_list.txt");
-		//feel free to add other words you want to recognize
+# Tutorial 7: Generate a Word List from Sample Data
+You can also generate a word list. E.g. you can use the sentence list you created before to generate a word list.
+
+	import info.knowledgeTechnology.docks.Utils.ConfigCreator;
+	
+	public class Example {
+		//generating a word list
+		public static void tutorial_7()
+		{
+			
+			//it is also possible to generate a word list from a given set of
+			//example sentences. We can use our sentence list as example
+			//sentences to generate a word list:
+			ConfigCreator.createWordListFromExampleSentences("config/pizzeria/docks_sentence_list.txt", 
+					"config/pizzeria/docks_word_list.txt");
+			//feel free to add other words you want to recognize
+		}
+			
+		public static void main(String[] args) {
+			// TODO Auto-generated method stub
+			tutorial_7();
+		}
+	
 	}
 	
-	//testing your word list
-	public static void tutorial_8()
-	{
-		String configname = "pizzeria";
-		
-		// load voice activity detection
-		VoiceActivityDetector vac = new VoiceActivityDetector(
-				new LocalMicrophone(), "LocalMicrophone");
-		
-		//initialize Google speech recognizer
-		String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
-		RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
-		
-		//create a word list postprocessor
-		WordlistPostProcessor wlp = new WordlistPostProcessor(configname, "docks_word_list.txt",1);
-		
-		
-		Result r;
-		String rawGoogleResult;
-		float rawGoogleConfidence;
-		String wordListResult;
-		float wordListConfidence;
-		
-		while (true) {
-			System.out.println("Recording...");
+# Tutorial 8: Try out your Word List
+In this tutorial you will try out your word list. The results of Google's speech recognition will be repaired word by word using your word list. This will restrict the results to the vocabulary you specified in the word list. Make sure you stop the program using the red box next to the console afterwards.
+
+	import info.knowledgeTechnology.docks.Data.Result;
+	import info.knowledgeTechnology.docks.Frontend.LocalMicrophone;
+	import info.knowledgeTechnology.docks.Frontend.VoiceActivityDetector;
+	import info.knowledgeTechnology.docks.PostProcessor.WordlistPostProcessor;
+	import info.knowledgeTechnology.docks.Recognizer.RawGoogleRecognizer;
+	
+	public class Example {
+		//testing your word list
+		public static void tutorial_8()
+		{
+			String configname = "pizzeria";
 			
-			rawGoogleResult = "";
-			rawGoogleConfidence = 0.0f;
-			wordListResult = "";
-			wordListConfidence = 0.0f;
+			// load voice activity detection
+			VoiceActivityDetector vac = new VoiceActivityDetector(
+					new LocalMicrophone(), "LocalMicrophone");
 			
-			//starts a recording at the voice activity detector and sends the audio data to Google
-			//r contains the result coming from Google
-			r = rawGoogle.recognize(vac);
-			if(r!=null)
-			{
-				rawGoogleResult = r.getBestResult();
-				rawGoogleConfidence = r.getConfidence();
+			//initialize Google speech recognizer
+			String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
+			RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
+			
+			//create a word list postprocessor
+			WordlistPostProcessor wlp = new WordlistPostProcessor(configname, "docks_word_list.txt",1);
+			
+			
+			Result r;
+			String rawGoogleResult;
+			float rawGoogleConfidence;
+			String wordListResult;
+			float wordListConfidence;
+			
+			while (true) {
+				System.out.println("Recording...");
 				
-				//now postprocess the result from google
-				r = wlp.recognizeFromResult(r);
+				rawGoogleResult = "";
+				rawGoogleConfidence = 0.0f;
+				wordListResult = "";
+				wordListConfidence = 0.0f;
 				
+				//starts a recording at the voice activity detector and sends the audio data to Google
+				//r contains the result coming from Google
+				r = rawGoogle.recognize(vac);
 				if(r!=null)
 				{
-					wordListResult = r.getBestResult();
-					wordListConfidence = r.getConfidence();
-				}
+					rawGoogleResult = r.getBestResult();
+					rawGoogleConfidence = r.getConfidence();
 					
+					//now postprocess the result from google
+					r = wlp.recognizeFromResult(r);
+					
+					if(r!=null)
+					{
+						wordListResult = r.getBestResult();
+						wordListConfidence = r.getConfidence();
+					}
+						
+				}
+				
+				System.out.println("Raw Google: " + rawGoogleResult);
+				System.out.println("Confidence: " + rawGoogleConfidence);
+				System.out.println("Word List: " + wordListResult);
+				System.out.println("Confidence: " + wordListConfidence);
 			}
 			
-			System.out.println("Raw Google: " + rawGoogleResult);
-			System.out.println("Confidence: " + rawGoogleConfidence);
-			System.out.println("Word List: " + wordListResult);
-			System.out.println("Confidence: " + wordListConfidence);
+			
 		}
-		
-		
+			
+		public static void main(String[] args) {
+			// TODO Auto-generated method stub
+			tutorial_8();
+		}
+	
 	}
 	
-	//creating an n-gram model
-	public static void tutorial_9()
-	{
-		String configname = "pizzeria";
-		
+Tutorial 9: Create your own N-gram model
+In this tutorial you will create an n-gram model. It is a statistical language model that predicts
+the next word using the word before. N-gram models are generated from sample data.
+The training data is contained inside the file config/pizzeria/docks_ngram_training_sentences.txt
+If you want to edit the training data, edit this file and rerun the method "ConfigCreator.createNgramModelFromExampleSentences(...)" from below.
 
-		//first, a new configuration xml is created:
-		ConfigCreator.createXmlConfig(configname, "docks_ngram");
-		//you can find it at config/pizzeria/docks_ngram.xml
+	import info.knowledgeTechnology.docks.Utils.ConfigCreator;
+	
+	public class Example {
 
-		//to create an n-gram model, you always need example sentences
-		//we can you our sentence list to generate an n-gram model
-		ConfigCreator.createDefaultNgramTrainingSentences(configname);
-		//this creates a list of training sentences. feel free to change
-		//the sentences. you find them in config/pizzeria/docks_ngram_training_sentences.txt
-		
-		//now, a new ngram model can be created from the training sentences:
-		ConfigCreator.createNgramModelFromExampleSentences("config/pizzeria/docks_ngram_training_sentences.txt", 
-			configname, "docks_ngram");
-		
-		//the generated file are located in config/pizzeria/model/
-		//it contains:
-		//docks_ngram.dic: the dictionary containing the words and their phoneme representation
-		//docks_ngram.sent: the preprocessed training data 
-		//docks_ngram.vocab: the vocabulary
-		//docks_ngram.lm: the language model
-		
+		//creating an n-gram model
+		public static void tutorial_9()
+		{
+			String configname = "pizzeria";
+			
+
+			//first, a new configuration xml is created:
+			ConfigCreator.createXmlConfig(configname, "docks_ngram");
+			//you can find it at config/pizzeria/docks_ngram.xml
+
+			//to create an n-gram model, you always need example sentences
+			//we can you our sentence list to generate an n-gram model
+			ConfigCreator.createDefaultNgramTrainingSentences(configname);
+			//this creates a list of training sentences. feel free to change
+			//the sentences. you find them in config/pizzeria/docks_ngram_training_sentences.txt
+			
+			//now, a new ngram model can be created from the training sentences:
+			ConfigCreator.createNgramModelFromExampleSentences("config/pizzeria/docks_ngram_training_sentences.txt", 
+				configname, "docks_ngram");
+			
+			//the generated file are located in config/pizzeria/model/
+			//it contains:
+			//docks_ngram.dic: the dictionary containing the words and their phoneme representation
+			//docks_ngram.sent: the preprocessed training data 
+			//docks_ngram.vocab: the vocabulary
+			//docks_ngram.lm: the language model
+			
+		}
+			
+		public static void main(String[] args) {
+			// TODO Auto-generated method stub
+			tutorial_9();
+		}
+	
 	}
 
-	//testing your ngram model
-	public static void tutorial_10()
-	{
-		String configname = "pizzeria";
-		
-		// load voice activity detection
-		VoiceActivityDetector vac = new VoiceActivityDetector(
-				new LocalMicrophone(), "LocalMicrophone");
-		
-		//initialize Google speech recognizer
-		String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
-		RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
-		
-		//create an ngram model postprocessor
-		final SphinxBasedPostProcessor ngramPostProcessor = new SphinxBasedPostProcessor(configname,"docks_ngram");
-		
-		
-		Result r;
-		String rawGoogleResult;
-		float rawGoogleConfidence;
-		String ngramResult;
-		float ngramConfidence;
-		
-		while (true) {
-			System.out.println("Recording...");
+# Tutorial 10: Try out your N-gram Model
+In this tutorial you will use the n-gram model you created to postprocess the results coming from Google.
+This method should work better than the word list postprocessor. Make sure you stop the program afterwards using the red box next to the console.
+
+	import info.knowledgeTechnology.docks.Data.Result;
+	import info.knowledgeTechnology.docks.Frontend.LocalMicrophone;
+	import info.knowledgeTechnology.docks.Frontend.VoiceActivityDetector;
+	import info.knowledgeTechnology.docks.PostProcessor.SphinxBasedPostProcessor;
+	import info.knowledgeTechnology.docks.Recognizer.RawGoogleRecognizer;
+	
+	public class Example {
+	
+		//testing your ngram model
+		public static void tutorial_10()
+		{
+			String configname = "pizzeria";
 			
-			rawGoogleResult = "";
-			rawGoogleConfidence = 0.0f;
-			ngramResult = "";
-			ngramConfidence = 0.0f;
+			// load voice activity detection
+			VoiceActivityDetector vac = new VoiceActivityDetector(
+					new LocalMicrophone(), "LocalMicrophone");
 			
-			//starts a recording at the voice activity detector and sends the audio data to Google
-			//r contains the result coming from Google
-			r = rawGoogle.recognize(vac);
-			if(r!=null)
-			{
-				rawGoogleResult = r.getBestResult();
-				rawGoogleConfidence = r.getConfidence();
+			//initialize Google speech recognizer
+			String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
+			RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
+			
+			//create an ngram model postprocessor
+			final SphinxBasedPostProcessor ngramPostProcessor = new SphinxBasedPostProcessor(configname,"docks_ngram");
+			
+			
+			Result r;
+			String rawGoogleResult;
+			float rawGoogleConfidence;
+			String ngramResult;
+			float ngramConfidence;
+			
+			while (true) {
+				System.out.println("Recording...");
 				
-				//now postprocess the result from google
-				r = ngramPostProcessor.recognizeFromResult(r);
+				rawGoogleResult = "";
+				rawGoogleConfidence = 0.0f;
+				ngramResult = "";
+				ngramConfidence = 0.0f;
 				
+				//starts a recording at the voice activity detector and sends the audio data to Google
+				//r contains the result coming from Google
+				r = rawGoogle.recognize(vac);
 				if(r!=null)
 				{
-					ngramResult = r.getBestResult();
-					ngramConfidence = r.getConfidence();
-				}
+					rawGoogleResult = r.getBestResult();
+					rawGoogleConfidence = r.getConfidence();
 					
+					//now postprocess the result from google
+					r = ngramPostProcessor.recognizeFromResult(r);
+					
+					if(r!=null)
+					{
+						ngramResult = r.getBestResult();
+	
+					}
+						
+				}
+				
+				System.out.println("Raw Google: " + rawGoogleResult);
+				System.out.println("Confidence: " + rawGoogleConfidence);
+				System.out.println("Ngram: " + ngramResult);
+	
 			}
 			
-			System.out.println("Raw Google: " + rawGoogleResult);
-			System.out.println("Confidence: " + rawGoogleConfidence);
-			System.out.println("Ngram: " + ngramResult);
-			System.out.println("Confidence: " + ngramConfidence);
+			
 		}
 		
-		
+		public static void main(String[] args) {
+			// TODO Auto-generated method stub
+			tutorial_10();
+		}
 	}
 	
-	//creating a grammar
-	public static void tutorial_11()
-	{
-		String configname = "pizzeria";
-		
+#Tutorial 11: Create your Grammar
+In this tutorial you will learn how to create a grammar. It is a finite state grammar.
+The syntax to create the grammar is called JSGF. You can read more about it here:
+http://homepages.abdn.ac.uk/k.vdeemter/pages/teaching/NLP/practicals/JSGFGrammar.html
+If that page is down, just google for JSGF. The generated grammar can be found at: config/pizzeria/model/docks_grammar.gram
 
-		//first, a new configuration xml is created:
-		ConfigCreator.createXmlConfig(configname, "docks_grammar");
-		//you can find it at config/pizzeria/docks_grammar.xml
+Feel free to edit it. If you want to use it for speech recognition, run the "ConfigCreator.updateGrammar(...)"
+after you finished editing.
 
-		//now, a default grammar can be created
-		//you can find it in config/pizzeria/model/docks_grammar.gram
-		ConfigCreator.createDefaulGrammar(configname);
-		//feel free to edit the grammar
-		//read about jsgf grammars:
-		//http://cmusphinx.sourceforge.net/doc/sphinx4/edu/cmu/sphinx/jsgf/JSGFGrammar.html
-		
-		//if you want to use the grammar to recognize speech, some files have to be created
-		//after you have changed the grammar
-		ConfigCreator.updateGrammar(configname,"docks_grammar");
-		//the generated files are located in config/pizzeria/model/
-		//it contains:
-		//docks_grammar.dic: the dictionary containing the words and their phoneme representation
-		//docks_grammar.vocab: the vocabulary
+	import info.knowledgeTechnology.docks.Utils.ConfigCreator;
 
-		
-	}
+	public class Example {
 	
-	//testing your grammar list
-	public static void tutorial_12()
-	{
-		String configname = "pizzeria";
-		
-		// load voice activity detection
-		VoiceActivityDetector vac = new VoiceActivityDetector(
-				new LocalMicrophone(), "LocalMicrophone");
-		
-		//initialize Google speech recognizer
-		String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
-		RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
-		
-		//create an ngram model postprocessor
-		final SphinxBasedPostProcessor grammarPostProcessor = new SphinxBasedPostProcessor(configname,"docks_grammar");
-		
-		
-		Result r;
-		String rawGoogleResult;
-		float rawGoogleConfidence;
-		String grammarResult;
-		float grammarConfidence;
-		
-		while (true) {
-			System.out.println("Recording...");
+		//creating a grammar
+		public static void tutorial_11()
+		{
+			String configname = "pizzeria";
 			
-			rawGoogleResult = "";
-			rawGoogleConfidence = 0.0f;
-			grammarResult = "";
-			grammarConfidence = 0.0f;
+
+			//first, a new configuration xml is created:
+			ConfigCreator.createXmlConfig(configname, "docks_grammar");
+			//you can find it at config/pizzeria/docks_grammar.xml
+
+			//now, a default grammar can be created
+			//you can find it in config/pizzeria/model/docks_grammar.gram
+			ConfigCreator.createDefaulGrammar(configname);
+			//feel free to edit the grammar
+			//read about jsgf grammars:
+			//http://cmusphinx.sourceforge.net/doc/sphinx4/edu/cmu/sphinx/jsgf/JSGFGrammar.html
 			
-			//starts a recording at the voice activity detector and sends the audio data to Google
-			//r contains the result coming from Google
-			r = rawGoogle.recognize(vac);
-			if(r!=null)
-			{
-				rawGoogleResult = r.getBestResult();
-				rawGoogleConfidence = r.getConfidence();
+			//if you want to use the grammar to recognize speech, some files have to be created
+			//after you have changed the grammar
+			ConfigCreator.updateGrammar(configname,"docks_grammar");
+			//the generated files are located in config/pizzeria/model/
+			//it contains:
+			//docks_grammar.dic: the dictionary containing the words and their phoneme representation
+			//docks_grammar.vocab: the vocabulary
+
+			
+		}
+		
+		public static void main(String[] args) {
+			// TODO Auto-generated method stub
+			tutorial_11();
+		}
+	}
+
+#Tutorial 12: Try out your Grammar
+In this tutorial, you learn how to postprocess the results from Google using the grammar you created.
+Stop the program using the red box next to the console afterwards.
+	
+	import info.knowledgeTechnology.docks.Data.Result;
+	import info.knowledgeTechnology.docks.Frontend.LocalMicrophone;
+	import info.knowledgeTechnology.docks.Frontend.VoiceActivityDetector;
+	import info.knowledgeTechnology.docks.PostProcessor.SphinxBasedPostProcessor;
+	import info.knowledgeTechnology.docks.Recognizer.RawGoogleRecognizer;
+	
+	public class Example {
+	
+		//testing your grammar
+		public static void tutorial_12()
+		{
+			String configname = "pizzeria";
+			
+			// load voice activity detection
+			VoiceActivityDetector vac = new VoiceActivityDetector(
+					new LocalMicrophone(), "LocalMicrophone");
+			
+			//initialize Google speech recognizer
+			String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
+			RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
+			
+			//create an ngram model postprocessor
+			final SphinxBasedPostProcessor grammarPostProcessor = new SphinxBasedPostProcessor(configname,"docks_grammar");
+			
+			
+			Result r;
+			String rawGoogleResult;
+			float rawGoogleConfidence;
+			String grammarResult;
+			float grammarConfidence;
+			
+			while (true) {
+				System.out.println("Recording...");
 				
-				//now postprocess the result from google
-				r = grammarPostProcessor.recognizeFromResult(r);
+				rawGoogleResult = "";
+				rawGoogleConfidence = 0.0f;
+				grammarResult = "";
+				grammarConfidence = 0.0f;
 				
+				//starts a recording at the voice activity detector and sends the audio data to Google
+				//r contains the result coming from Google
+				r = rawGoogle.recognize(vac);
 				if(r!=null)
 				{
-					grammarResult = r.getBestResult();
-					grammarConfidence = r.getConfidence();
-				}
+					rawGoogleResult = r.getBestResult();
+					rawGoogleConfidence = r.getConfidence();
 					
+					//now postprocess the result from google
+					r = grammarPostProcessor.recognizeFromResult(r);
+					
+					if(r!=null)
+					{
+						grammarResult = r.getBestResult();
+					}
+						
+				}
+				
+				System.out.println("Raw Google: " + rawGoogleResult);
+				System.out.println("Confidence: " + rawGoogleConfidence);
+				System.out.println("Grammar: " + grammarResult);
+				
 			}
 			
-			System.out.println("Raw Google: " + rawGoogleResult);
-			System.out.println("Confidence: " + rawGoogleConfidence);
-			System.out.println("Ngram: " + grammarResult);
-			System.out.println("Confidence: " + grammarConfidence);
+			
 		}
 		
-		
+		public static void main(String[] args) {
+			// TODO Auto-generated method stub
+			tutorial_12();
+		}
 	}
-	
-
-}
