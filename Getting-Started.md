@@ -93,8 +93,9 @@ The following image shows a recording with a microphone that looks acceptable:
 
 Also, play the audio you created, the Voice Activity Detection (VAD) should have cut off silence parts at the beginning and at the end. If the microphone is calibrated correctly, there should be a minimum of silence at beginning and end of the audio file and there should be no speech cut off. If speech is cut off, the volume is too low, if there is too much silence at the beginning or end, the microhpone is too high.
 
-# Tutorial 2: Google's Speech recognition.
-This tutorial will test Google's speech recognition. Copy the following code to your example class and run it:
+# Tutorial 2: Try out Google's Speech recognition.
+This tutorial will test Google's speech recognition. Copy the following code to your example class and run it.
+After you finished testing, make sure you stop the program using the red box next to the console.
 
 	import info.knowledgeTechnology.docks.Data.Result;
 	import info.knowledgeTechnology.docks.Frontend.LocalMicrophone;
@@ -140,9 +141,9 @@ This tutorial will test Google's speech recognition. Copy the following code to 
 	
 	}
 
-After you finished testing, make sure you stop the program using the red box next to the console.
 
-# Tutorial 3: Create your own Config
+
+# Tutorial 3: Create your Config
 This tutorial will create a new config for you. The config is called "pizzeria".
 The folder can be found at config/
 	
@@ -164,7 +165,7 @@ The folder can be found at config/
 	
 	}
 
-# Tutorial 4: Creating your Sentence List
+# Tutorial 4: Create your Sentence List
 This tutorial will create a new sentence list for you. It is located
 in config/pizzeria/docks_sentence_list.txt
 Feel free to adapt it. The sentence list is a list of possible results you
