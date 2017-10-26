@@ -518,7 +518,7 @@ This method should work better than the word list postprocessor. Make sure you s
 		}
 	}
 	
-#Tutorial 11: Create your Grammar
+# Tutorial 11: Create your Grammar
 In this tutorial you will learn how to create a grammar. It is a finite state grammar.
 The syntax to create the grammar is called JSGF. You can read more about it here:
 http://homepages.abdn.ac.uk/k.vdeemter/pages/teaching/NLP/practicals/JSGFGrammar.html
@@ -565,7 +565,7 @@ after you finished editing.
 		}
 	}
 
-#Tutorial 12: Try out your Grammar
+# Tutorial 12: Try out your Grammar
 In this tutorial, you learn how to postprocess the results from Google using the grammar you created.
 Stop the program using the red box next to the console afterwards.
 	
