@@ -79,114 +79,191 @@ The output of the console should be something like this:
     tmp/audio_calibration/test.wav
     playing audiofile, you should here your voice...
 	
-If "read" is not appearing, the microphone is too low or not activated, if the "read" does not stop, the microphone is too high and gets activated by background noise. You can analyse the file that was created using audacity.
-	//trying out Google's speech recognition
-	public static void tutorial_2()
-	{
+If "read" is not appearing, the microphone is too low or not activated, if the "read" does not stop, the microphone is too high and gets activated by background noise. You can analyse the file that was created using Audacity.
 
-		//initialize Google speech recognizer
-		String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
-		RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
-		
-		// load voice activity detection
-		VoiceActivityDetector vac = new VoiceActivityDetector(
-				new LocalMicrophone(), "LocalMicrophone");
-		
-		Result r;
-		String rawGoogleResult;
-		
-		
-		while (true) {
-			System.out.println("Recording...");
+The following image shows a recording with a microphone that is set too high:
+![too high volume](https://github.com/knowledgetechnologyuhh/docks/blob/master/doc/too_high_volume.png)
+
+The following image shows a recording with a microphone that is set too low:
+![too low volume](https://github.com/knowledgetechnologyuhh/docks/blob/master/doc/too_low_volume.png)
+
+The following image shows a recording with a microphone that looks acceptable:
+![good volume](https://github.com/knowledgetechnologyuhh/docks/blob/master/doc/good_volume.png)
+
+Also, play the audio you created, the Voice Activity Detection (VAD) should have cut off silence parts at the beginning and at the end. If the microphone is calibrated correctly, there should be a minimum of silence at beginning and end of the audio file and there should be no speech cut off. If speech is cut off, the volume is too low, if there is too much silence at the beginning or end, the microhpone is too high.
+
+# Tutorial 2: Google's Speech recognition.
+This tutorial will test Google's speech recognition. Copy the following code to your example class and run it:
+
+	import info.knowledgeTechnology.docks.Data.Result;
+	import info.knowledgeTechnology.docks.Frontend.LocalMicrophone;
+	import info.knowledgeTechnology.docks.Frontend.VoiceActivityDetector;
+	import info.knowledgeTechnology.docks.Recognizer.RawGoogleRecognizer;
+	
+	public class Example {
+	
+		//trying out Google's speech recognition
+		public static void tutorial_2()
+		{
+	
+			//initialize Google speech recognizer
+			String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
+			RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
 			
-			//starts a recording at the voice activity detector and sends the audio data to Google
-			//r contains the result coming from Google
-			r = rawGoogle.recognize(vac);
-			if(r!=null)
-				rawGoogleResult = r.getBestResult();
-			else
-				rawGoogleResult = "";
-			System.out.println("Raw Google: " + rawGoogleResult);
+			// load voice activity detection
+			VoiceActivityDetector vac = new VoiceActivityDetector(
+					new LocalMicrophone(), "LocalMicrophone");
+			
+			Result r;
+			String rawGoogleResult;
+			
+			
+			while (true) {
+				System.out.println("Recording...");
+				
+				//starts a recording at the voice activity detector and sends the audio data to Google
+				//r contains the result coming from Google
+				r = rawGoogle.recognize(vac);
+				if(r!=null)
+					rawGoogleResult = r.getBestResult();
+				else
+					rawGoogleResult = "";
+				System.out.println("Raw Google: " + rawGoogleResult);
+			}
 		}
-	}
+		
+		public static void main(String[] args) {
+			// TODO Auto-generated method stub
+			tutorial_2();
+		}
 	
-	//creating your own configuration
-	public static void tutorial_3()
-	{
-		String configname = "pizzeria";
-		
-		//this creates a new configuration in config/pizzeria/
-		ConfigCreator.createConfigFolders(configname);
 	}
+
+After you finished testing, make sure you stop the program using the red box next to the console.
+
+# Tutorial 3: Create your own Config
+This tutorial will create a new config for you. The config is called "pizzeria".
+The folder can be found at config/
 	
-	//creating a sentence list
-	public static void tutorial_4()
-	{
-		String configname = "pizzeria";
-		
-		//this creates a default sentence list
-		//you can find it at config/pizzeria/docks_sentence_list.txt
-		//feel free to add other sentences you want to recognize
-		ConfigCreator.createDefaultSentenceList(configname);		
-	}
+	import info.knowledgeTechnology.docks.Utils.ConfigCreator;
 	
-	//testing your sentence list
-	public static void tutorial_5()
-	{
-		String configname = "pizzeria";
-		
-		// load voice activity detection
-		VoiceActivityDetector vac = new VoiceActivityDetector(
-				new LocalMicrophone(), "LocalMicrophone");
-		
-		//initialize Google speech recognizer
-		String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
-		RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
-		
-		//create a sentence list postprocessor
-		SentencelistPostProcessor spc = new SentencelistPostProcessor(configname ,"docks_sentence_list.txt", 1);
-		
-		
-		Result r;
-		String rawGoogleResult;
-		float rawGoogleConfidence;
-		String sentenceListResult;
-		float sentenceListConfidence;
-		
-		while (true) {
-			System.out.println("Recording...");
+	public class Example {
+		//creating your own configuration
+		public static void tutorial_3()
+		{
+			String configname = "pizzeria";
 			
-			rawGoogleResult = "";
-			rawGoogleConfidence = 0.0f;
-			sentenceListResult = "";
-			sentenceListConfidence = 0.0f;
+			//this creates a new configuration in config/pizzeria/
+			ConfigCreator.createConfigFolders(configname);
+		}
+		public static void main(String[] args) {
+			// TODO Auto-generated method stub
+			tutorial_3();
+		}
+	
+	}
+
+# Tutorial 4: Creating your Sentence List
+This tutorial will create a new sentence list for you. It is located
+in config/pizzeria/docks_sentence_list.txt
+Feel free to adapt it. The sentence list is a list of possible results you
+want to get returned from the speech recognition. It is very robust, but
+not very flexible as only the results contained in the list are possible.
+
+	import info.knowledgeTechnology.docks.Utils.ConfigCreator;
+	
+	public class Example {
+		//creating a sentence list
+		public static void tutorial_4()
+		{
+			String configname = "pizzeria";
 			
-			//starts a recording at the voice activity detector and sends the audio data to Google
-			//r contains the result coming from Google
-			r = rawGoogle.recognize(vac);
-			if(r!=null)
-			{
-				rawGoogleResult = r.getBestResult();
-				rawGoogleConfidence = r.getConfidence();
+			//this creates a default sentence list
+			//you can find it at config/pizzeria/docks_sentence_list.txt
+			//feel free to add other sentences you want to recognize
+			ConfigCreator.createDefaultSentenceList(configname);		
+		}
+		public static void main(String[] args) {
+			// TODO Auto-generated method stub
+			tutorial_4();
+		}
+	
+	}
+	
+# Tutorial 5: Try out your Sentence List
+In this tutorial, you will test the sentence list you just created.
+Speak some of the sentences from the list into the microphone and check if they are recognized correctly.
+	import info.knowledgeTechnology.docks.Data.Result;
+	import info.knowledgeTechnology.docks.Frontend.LocalMicrophone;
+	import info.knowledgeTechnology.docks.Frontend.VoiceActivityDetector;
+	import info.knowledgeTechnology.docks.PostProcessor.SentencelistPostProcessor;
+	import info.knowledgeTechnology.docks.Recognizer.RawGoogleRecognizer;
+	
+	
+	public class Example {
+		//testing your sentence list
+		public static void tutorial_5()
+		{
+			String configname = "pizzeria";
+			
+			// load voice activity detection
+			VoiceActivityDetector vac = new VoiceActivityDetector(
+					new LocalMicrophone(), "LocalMicrophone");
+			
+			//initialize Google speech recognizer
+			String key = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw";
+			RawGoogleRecognizer rawGoogle = new RawGoogleRecognizer(key);
+			
+			//create a sentence list postprocessor
+			SentencelistPostProcessor spc = new SentencelistPostProcessor(configname ,"docks_sentence_list.txt", 1);
+			
+			
+			Result r;
+			String rawGoogleResult;
+			float rawGoogleConfidence;
+			String sentenceListResult;
+			float sentenceListConfidence;
+			
+			while (true) {
+				System.out.println("Recording...");
 				
-				//now postprocess the result from google
-				r = spc.recognizeFromResult(r);
+				rawGoogleResult = "";
+				rawGoogleConfidence = 0.0f;
+				sentenceListResult = "";
+				sentenceListConfidence = 0.0f;
 				
+				//starts a recording at the voice activity detector and sends the audio data to Google
+				//r contains the result coming from Google
+				r = rawGoogle.recognize(vac);
 				if(r!=null)
 				{
-					sentenceListResult = r.getBestResult();
-					sentenceListConfidence = r.getConfidence();
-				}
+					rawGoogleResult = r.getBestResult();
+					rawGoogleConfidence = r.getConfidence();
 					
+					//now postprocess the result from google
+					r = spc.recognizeFromResult(r);
+					
+					if(r!=null)
+					{
+						sentenceListResult = r.getBestResult();
+						sentenceListConfidence = r.getConfidence();
+					}
+						
+				}
+				
+				System.out.println("Raw Google: " + rawGoogleResult);
+				System.out.println("Confidence: " + rawGoogleConfidence);
+				System.out.println("Sentence List: " + sentenceListResult);
+				System.out.println("Confidence: " + sentenceListConfidence);
 			}
 			
-			System.out.println("Raw Google: " + rawGoogleResult);
-			System.out.println("Confidence: " + rawGoogleConfidence);
-			System.out.println("Sentence List: " + sentenceListResult);
-			System.out.println("Confidence: " + sentenceListConfidence);
+			
 		}
-		
-		
+		public static void main(String[] args) {
+			// TODO Auto-generated method stub
+			tutorial_5();
+		}
+	
 	}
 	
 	//creating a word list
