@@ -19,7 +19,7 @@ Link the docks project to your new project:
     Right click on new project > Properties > Java Build Path > Projects > Select docks > ok > ok
 Create a new class, e.g. "Example" for the tutorial that contains the main method.
 
-# Tutorial 1: Microphone Calibration
+# Tutorial 1: Calibrate your Microphone
 Before working with Speech Recognition, you need to calibrate your microphone.
 This can be done using PulseAudio's volume control.
 Open a terminal and type:
@@ -91,9 +91,9 @@ The following image shows a recording with a microphone that is set too low:
 The following image shows a recording with a microphone that looks acceptable:
 ![good volume](https://github.com/knowledgetechnologyuhh/docks/blob/master/doc/good_volume.png)
 
-Also, play the audio you created, the Voice Activity Detection (VAD) should have cut off silence parts at the beginning and at the end. If the microphone is calibrated correctly, there should be a minimum of silence at beginning and end of the audio file and there should be no speech cut off. If speech is cut off, the volume is too low, if there is too much silence at the beginning or end, the microhpone is too high.
+Also, play the audio you created, the Voice Activity Detection (VAD) should have cut off silence parts at the beginning and at the end. If the microphone is calibrated correctly, there should be a minimum of silence at beginning and end of the audio file and there should be no speech cut off. If speech is cut off, the volume is too low, if there is too much silence at the beginning or end, the microphone is too high.
 
-# Tutorial 2: Try out Google's Speech recognition.
+# Tutorial 2: Try out Google's Speech Recognition
 This tutorial will test Google's speech recognition. Copy the following code to your example class and run it.
 After you finished testing, make sure you stop the program using the red box next to the console.
 
