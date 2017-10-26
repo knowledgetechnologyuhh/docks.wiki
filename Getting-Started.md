@@ -1,6 +1,7 @@
 First, create a new directory:
 
     mkdir docks_tutorial
+    cd docks_tutorial
 Clone docks:
 
     git clone https://github.com/knowledgetechnologyuhh/docks
