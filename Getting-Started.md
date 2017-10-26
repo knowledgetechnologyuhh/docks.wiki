@@ -443,7 +443,7 @@ If you want to edit the training data, edit this file and rerun the method "Conf
 
 # Tutorial 10: Try out your N-gram Model
 In this tutorial you will use the n-gram model you created to postprocess the results coming from Google.
-This method should work better than the word list postprocessor. Make sure you stop the program afterwards using the red box next to the console.
+This method should work better than the word list postprocessor. Make sure you stop the program afterwards using the red box next to the console. DOCKS supports bigrams at the moment, trigrams will be added soon.
 
 	import info.knowledgeTechnology.docks.Data.Result;
 	import info.knowledgeTechnology.docks.Frontend.LocalMicrophone;
