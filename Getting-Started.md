@@ -1,3 +1,6 @@
+First, create a new directory:
+ mkdir docks_tutorial
+
 
 	
 	//microphone calibration
