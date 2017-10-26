@@ -1,21 +1,85 @@
 First, create a new directory:
+
     mkdir docks_tutorial
+Clone docks:
 
+    git clone https://github.com/knowledgetechnologyuhh/docks
 
-	
+Open Eclipse and set the workspace to docks_tutorial.
+Import the docks project using:
+    
+    File > General > Existing Projects into Workspace > Browse > Select docks > ok > Finish
+Create a new Java Project in the workspace:
+    
+    File > New > Java Project
+
+Link the docks project to your new project:
+    
+    Right click on new project > Properties > Java Build Path > Projects > Select docks > ok > ok
+Create a new class, e.g. "Example" for the tutorial that contains the main method.
+
+# Tutorial 1: Microphone Calibration
+Before working with Speech Recognition, you need to calibrate your microphone.
+This can be done using PulseAudio's volume control.
+Open a terminal and type:
+
+    pavucontrol
+Select "Input Devices" and set the green arrow to set the correct microphone as default.
+There is a bar indicating the current volume the microphone is capturing. Adjust the volume
+so that there is only activity when you are speaking. Leave the window open while you continue
+with you the tutorial.
+
+Now, copy the following code to your example class:
+
+    import info.knowledgeTechnology.docks.Frontend.LocalMicrophone;
+    import info.knowledgeTechnology.docks.Frontend.MicrophoneCalibrator;
+    import info.knowledgeTechnology.docks.Frontend.VoiceActivityDetector;
+
+    public class Example {
+
 	//microphone calibration
 	public static void tutorial_1()
 	{
 		//initializes a voice activity detector connected to the local microphone
-		VoiceActivityDetector vac = new VoiceActivityDetector( new LocalMicrophone(), "LocalMicrophone");
+		VoiceActivityDetector vac = new VoiceActivityDetector( new LocalMicrophone(), LocalMicrophone");
 		
 		//runs a calibration test
 		//records an audio file of the data coming from the voice activity detector
 		//you can find it at tmp/audio_calibration/test.wav
 		//feel free to analyse it with e.g. Audacity
+		System.out.println("You can speak now!");
 		MicrophoneCalibrator.calibrate(vac);
-	}
+	}	
 	
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		tutorial_1();
+	}
+
+    }
+
+When running the class, the Console output should be:
+
+    You can speak now!
+
+Now speak a test sentence using the same volume that you want to speak to the microphone later.
+The output of the console should be something like this:
+
+    read 3840
+    read 3840
+    read 3840
+    read 3840
+    read 3840
+    read 3840
+    read 3840
+    read 3840
+    read 3840
+    read 3840
+    generated test audio file in:
+    tmp/audio_calibration/test.wav
+    playing audiofile, you should here your voice...
+	
+If "read" is not appearing, the microphone is too low or not activated, if the "read" does not stop, the microphone is too high and gets activated by background noise. You can analyse the file that was created using audacity.
 	//trying out Google's speech recognition
 	public static void tutorial_2()
 	{
